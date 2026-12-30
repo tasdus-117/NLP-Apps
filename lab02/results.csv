@@ -1,6 +1,10 @@
-Query,Relevant Docs (Ground Truth),Retrieved Docs (Top 5),Precision@5,Recall@5,Reciprocal Rank
-medical image classification,"[0, 6]","[6, 0]",0.4,1.0,1.0
-transformer language model,"[2, 5]","[2, 5, 7, 1]",0.4,1.0,1.0
-deep learning healthcare,"[3, 4, 5, 6]","[3, 4, 6, 5]",0.8,1.0,1.0
-natural language processing,"[1, 2, 7]","[7, 1, 5, 2]",0.6,1.0,1.0
-AVERAGE (MEAN),-,-,0.55,1.0,1.0
+model,n,smoothing,k,train_ppl,val_ppl,test_ppl,unseen_rate_test
+Unigram,1,MLE,0.0,926.4,893.33,893.17,0.0
+Unigram,1,Laplace,1.0,927.09,894.52,894.33,0.0
+Unigram,1,Add-k (Val-tuned),0.0001,926.4,893.33,893.17,0.0
+Bigram,2,MLE,0.0,112.62,inf,inf,0.1503
+Bigram,2,Laplace,1.0,1347.32,1548.23,1541.35,0.1503
+Bigram,2,Add-k (Val-tuned),0.001,131.74,406.05,401.68,0.1503
+Trigram,3,MLE,0.0,14.52,inf,inf,0.4809
+Trigram,3,Laplace,1.0,6807.79,10116.48,10102.54,0.4809
+Trigram,3,Add-k (Val-tuned),0.001,54.06,1669.51,1647.44,0.4809

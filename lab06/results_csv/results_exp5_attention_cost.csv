@@ -1,5 +1,7 @@
-Sequence length (T),Attention Matrix Shape,Number of Elements (T^2),Memory Relative Scale
-10,10 x 10,100,1x
-100,100 x 100,10000,100x
-500,500 x 500,250000,2500x
-1000,1000 x 1000,1000000,10000x
+﻿Sequence_Length_T,Attention_Matrix_Shape,Matrix_Elements_T2,Relative_T2_vs_32,Fwd_Bwd_Time_ms,Peak_GPU_MB
+32,32x32,1024,1.0,0.6747,107.46
+64,64x64,4096,4.0,0.7125,109.71
+128,128x128,16384,16.0,0.7475,114.58
+256,256x256,65536,64.0,0.7379,131.58
+512,512x512,262144,256.0,1.5507,189.58
+1024,1024x1024,1048576,1024.0,6.4544,401.58

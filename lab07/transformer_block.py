@@ -9,20 +9,24 @@ from torch import nn
 class MultiHeadSelfAttention(nn.Module):
     """Self-attention tự ghép; padding_mask=True đánh dấu token padding."""
 
-    def __init__(self, d_model, n_heads):
+    def __init__(self, d_model, n_heads, dropout: float = 0.1):
         super().__init__()
         if d_model <= 0 or n_heads <= 0:
             raise ValueError("d_model và n_heads phải là số nguyên dương")
         if d_model % n_heads:
             raise ValueError("d_model phải chia hết cho n_heads")
+        if not (0.0 <= dropout < 1.0):
+            raise ValueError("dropout phải nằm trong khoảng [0.0, 1.0)")
         self.d_model = d_model
         self.n_heads = n_heads
         self.d_k = d_model // n_heads
+        self.dropout_rate = float(dropout)
         self.q_proj = nn.Linear(d_model, d_model)
         self.k_proj = nn.Linear(d_model, d_model)
         self.v_proj = nn.Linear(d_model, d_model)
         self.out_proj = nn.Linear(d_model, d_model)
         self.softmax = nn.Softmax(dim=-1)
+        self.attn_dropout = nn.Dropout(self.dropout_rate)
         self.debug = False
         self.shapes = {}
 
@@ -48,7 +52,7 @@ class MultiHeadSelfAttention(nn.Module):
         weights = self.softmax(scores)  # (B, n_heads, T, T); softmax theo key
         if padding_mask is not None:
             weights = weights.masked_fill(padding_mask[:, None, :, None], 0.0)
-        head_output = weights @ v_heads  # (B, n_heads, T, d_k)
+        head_output = self.attn_dropout(weights) @ v_heads  # (B, n_heads, T, d_k)
         merged = head_output.transpose(1, 2).contiguous().view(
             batch_size, seq_len, self.d_model
         )  # (B, T, d_model)
@@ -72,11 +76,14 @@ class MultiHeadSelfAttention(nn.Module):
 
 
 class TransformerBlock(nn.Module):
-    """Block Post-LayerNorm với dropout nội bộ 0.1; forward chỉ trả output."""
+    """Block Post-LayerNorm với dropout cấu hình được (mặc định 0.1)."""
 
-    def __init__(self, d_model, n_heads, d_ff):
+    def __init__(self, d_model, n_heads, d_ff, dropout: float = 0.1):
         super().__init__()
-        self.attention = MultiHeadSelfAttention(d_model, n_heads)
+        if not (0.0 <= dropout < 1.0):
+            raise ValueError("dropout phải nằm trong khoảng [0.0, 1.0)")
+        self.dropout_rate = float(dropout)
+        self.attention = MultiHeadSelfAttention(d_model, n_heads, dropout=self.dropout_rate)
         if d_ff <= 0:
             raise ValueError("d_ff phải là số nguyên dương")
         self.norm1 = nn.LayerNorm(d_model)
@@ -84,7 +91,7 @@ class TransformerBlock(nn.Module):
         self.linear1 = nn.Linear(d_model, d_ff)
         self.relu = nn.ReLU()
         self.linear2 = nn.Linear(d_ff, d_model)
-        self.dropout = nn.Dropout(0.1)
+        self.dropout = nn.Dropout(self.dropout_rate)
         self.debug = False
         self.shapes = {}
 

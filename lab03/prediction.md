@@ -87,63 +87,24 @@ Dưới đây là các training examples được tạo ra cho hai kiến trúc 
 *   Từ trung tâm: **fish** $\rightarrow$ Ngữ cảnh: `["eats"]`
     $\Rightarrow$ Training example 6: `("fish", "eats")`
 
-
-## Inspect embeddings
-
-Giả sử chúng ta huấn luyện (hoặc sử dụng pre-trained model) trên một corpus văn bản tiếng Anh thông thường. Khi truy vấn `model.wv.most_similar("doctor")` trong tập các từ đã cho (`doctor`, `hospital`, `patient`, `disease`, `computer`, `football`, `banana`), kết quả Top các từ gần nhất sẽ có dạng:
-
-**Kết quả Top-5:**
-1. `patient` (Tương đồng cao nhất)
-2. `hospital` 
-3. `disease`
-4. ... *(các từ y tế khác nếu có trong vocab như nurse, physician)*
-*(Các từ `computer`, `football`, `banana` sẽ nằm ở cuối danh sách với độ tương đồng rất thấp hoặc âm).*
-
 ---
 
-### Giải thích: Tại sao những từ này gần "doctor"?
+## Đối chiếu sau thực nghiệm (Dữ liệu thật từ `stanfordnlp/imdb` — `lab03/results.csv`)
 
-Dựa trên **Giả thuyết phân bố**: *"Bạn có thể biết nghĩa của một từ thông qua những từ đi cùng với nó"*. Các từ `patient`, `hospital`, và `disease` có vector gần với `doctor` không phải vì mô hình tự hiểu nghĩa của chúng, mà vì **chúng chia sẻ chung một tập hợp các từ ngữ cảnh rất lớn trong corpus**.
+### Số liệu thực nghiệm chính
+- **Exp 1 (Co-occurrence thuần NumPy, `|V|=2000`):** `w=1` sparsity `96.32%` (`cos(film,movie)=0.8442`) → `w=2` `93.07%` (`0.8698`) → `w=5` `85.49%` (`0.8060`, `cos(good,bad)=0.9151`).
+- **Exp 2 (CBOW vs Skip-gram, `d=100, w=5, epochs=10`):** CBOW (`0.99s`): `film-movie=0.9151, actor-actress=0.9077, good-bad=0.7508`; Skip-gram (`3.23s`): `film-movie=0.8059, actor-actress=0.7725, good-bad=0.5912`.
+- **Exp 3 (Window sweep Skip-gram `w=2 → 5 → 10`):** `film-movie: 0.8678 → 0.8366 → 0.7238`, `actor-actress: 0.8388 → 0.7619 → 0.6199`, `director-film: 0.3263 → 0.3155 → 0.3837`.
 
-**Evidence:**
+## 6. Số liệu Exp 4 (Anti-Leakage) để sinh viên đối chiếu với `prediction.md`
 
-1. **Đồng xuất hiện trong cùng một cửa sổ:**
-   Trong các văn bản, `doctor` thường đứng rất gần với `hospital`, `patient`, và `disease`. 
-   * Ví dụ trong corpus có các câu: 
-     * *"The **doctor** examined the **patient**."*
-     * *"The **doctor** works at the local **hospital**."*
-     * *"The **doctor** treats the **disease**."*
-   Vì chúng thường xuyên lọt vào cùng một context window, mô hình Skip-gram/CBOW sẽ liên tục ép vector của `doctor` phải dự đoán ra `patient`, `hospital` và ngược lại. Quá trình tối ưu hóa này trực tiếp kéo vector của chúng lại gần nhau.
+- Tách phân tầng: **1,600 train / 400 test** (`test_size=0.2, stratify=labels, random_state=42`); Word2Vec chỉ huấn luyện trên tập train (`vocab=5,976`).
+- `dim = 50`: Train Time = `2.3832s`, Size = `1,167.2 KB`, Train Acc = `0.7856`, **Test Acc = `0.7650`**, **Test Macro-F1 = `0.7649`**.
+- `dim = 100`: Train Time = `2.5606s`, Size = `2,334.4 KB`, Train Acc = `0.7881`, **Test Acc = `0.7775`**, **Test Macro-F1 = `0.7775`** *(tốt nhất trên test)*.
+- `dim = 300`: Train Time = `3.8273s`, Size = `7,003.1 KB`, Train Acc = `0.7831`, **Test Acc = `0.7625`**, **Test Macro-F1 = `0.7624`** *(giảm nhẹ do over-parameterized trên 1,600 review trong khi tốn bộ nhớ gấp 3 lần `d=100` và gấp 6 lần `d=50`)*.
 
-2. **Chia sẻ chung các từ lân cận khác:**
-   Ngay cả khi không đứng trực tiếp cạnh nhau, nhóm từ y tế này luôn được bao quanh bởi chung một tệp các động từ/tính từ như: *treat, cure, examine, medicine, health, emergency, bed*. 
-   Vì vector của `doctor`, `hospital`, `patient` đều phải được tinh chỉnh để dự đoán ra chung cái đích là chữ *treat* hay *health*, theo toán học, các vector này buộc phải dịch chuyển về cùng một khu vực trong không gian vector.
-
-3. **Ngược lại với `banana`, `computer`, `football`:**
-   Các từ này có vector xa `doctor` vì tập ngữ cảnh xung quanh chúng trong corpus hoàn toàn khác biệt. 
-   * `banana` đi với context: *eat, peel, yellow, sweet*.
-   * `football` đi với context: *kick, goal, match, stadium*.
-   * Trong corpus, bạn gần như không bao giờ gặp câu *"The banana treats the disease"* hay *"The football works at the hospital"*. Do không có giao điểm về context words, thuật toán như Word2Vec không có lý do gì để kéo vector của chúng lại gần vector của `doctor`.
-
-## 21. Evaluation — Word similarity
-
-**1. Định lượng và Xếp hạng**
-Giả sử chúng ta đo lường cosine similarity trên một mô hình Word2Vec (hoặc GloVe) đã được huấn luyện chuẩ như GoogleNews 300d. Kết quả định lượng thu được sẽ xấp xỉ như bảng sau:
-
-| Hạng | Word Pair | Mối quan hệ | Cosine Similarity |
-| :--- | :--- | :--- | :--- |
-| 1 | `doctor` – `physician` | Từ đồng nghĩa| $0.85$ |
-| 2 | `car` – `automobile` | Từ đồng nghĩa| $0.82$ |
-| 3 | `king` – `queen` | Cùng ngữ nghĩa cốt lõi, khác giới tính | $0.75$ |
-| 4 | `cat` – `dog` | Cùng loại| $0.70$ |
-| 5 | `computer` – `banana` | Không liên quan | $0.05$ |
-
-**2. So sánh với trực giác con người**
-Kết quả xếp hạng này hoàn toàn khớp với trực giác ngôn ngữ của con người:
-*   Các cặp từ đồng nghĩa (`doctor - physician`, `car - automobile`) có điểm số cao nhất vì chúng có thể thay thế trực tiếp cho nhau trong hầu hết mọi câu ví dụ: *"He drove his [car/automobile] to the [doctor/physician]"*.
-*   Các cặp không liên quan (`computer - banana`) có điểm xấp xỉ $0$, phản ánh đúng thực tế chúng không bao giờ xuất hiện trong cùng một bối cảnh.
-
-**3. Những trường hợp bất ngờ**
-Kết quả bất ngờ với kết quả của cặp `cat – dog`. Trực giác con người đôi khi coi chó và mèo là hai con vật đối lập hoặc khác biệt rõ ràng. Tuy nhiên, mô hình lại cho điểm similarity rất cao ($0.70$). 
-*   **Lý do:** Mô hình embeddings không đo lường sự giống nhau về mặt sinh học. Nó đo lường sự tương đồng về ngữ cảnh phân bố. Cả `cat` và `dog` đều chia sẻ chung một tập khổng lồ các từ lân cận: *pet, feed, bark/meow, tail, fur, sleep*. 
-*   Hiện tượng tương tự xảy ra với các **từ trái nghĩa (Antonyms)** như `hot – cold` hay `good – bad`. Chúng thường có similarity rất cao trong vector space vì luôn đi kèm với cùng một nhóm danh từ ví dụ: *weather, water, boy*.
+### Tự đối chiếu 4 Prediction ban đầu
+- **Prediction 1 (Nhóm từ đồng nghĩa – chủ đề – không liên quan):** **Khớp dự đoán ở 3 nhóm mục tiêu chính, nhưng bộc lộ ngoại lệ quan trọng ở nhóm từ trái nghĩa.** Do thực nghiệm chạy trên miền review điện ảnh `stanfordnlp/imdb` (thay vì miền y tế `doctor/physician/hospital`), đối chiếu trên 12 cặp từ của `lab03/results.csv` cho thấy nhóm đồng nghĩa/vai trò có độ tương đồng cao nhất (Skip-gram `d=100, w=5`: `film-movie = 0.8059`, `actor-actress = 0.7725`, `bad-terrible = 0.6842`; trung bình `Synonym/Role = 0.7725`, `Synonym = 0.6389`; ở CBOW còn cao hơn với `film-movie = 0.9151`, `actor-actress = 0.9077`), tiếp theo là nhóm liên quan chủ đề (`Topical` trung bình `0.4306`: `funny-comedy = 0.4590`, `horror-scary = 0.4484`, `director-film = 0.3845`), và thấp nhất là nhóm không liên quan (`Unrelated` trung bình `0.2605` ở Skip-gram; `film-car = -0.0408` và `movie-table = 0.0119` ở CBOW). Điểm ngoài dự đoán ban đầu là nhóm trái nghĩa (`Antonym` trung bình `0.5216` ở Skip-gram) lại cao hơn cả nhóm chủ đề: `good-bad` đạt `0.5912` (Skip-gram), `0.7508` (CBOW) và `0.9151` (Co-occurrence `w=5`), do các từ trái nghĩa chia sẻ cùng khung cú pháp đánh giá phim.
+- **Prediction 2 (Window `2 → 5 → 10`):** **Khớp với xu hướng cốt lõi đã dự đoán.** Trong Exp 3 (Word2Vec Skip-gram `d=100`), khi mở rộng cửa sổ từ `w=2 → 5 → 10`, độ tương đồng của các cặp đồng nghĩa/thay thế trực tiếp (paradigmatic) giảm đều: `film-movie` giảm `0.8678 → 0.8366 → 0.7238`, `actor-actress` giảm `0.8388 → 0.7619 → 0.6199`, `good-great` giảm `0.6007 → 0.5422 → 0.4877`, và `bad-terrible` giảm `0.6871 → 0.6753 → 0.6293`. Ngược lại, quan hệ chủ đề rộng hơn tăng lên khi mở rộng cửa sổ: `director-film` tăng từ `0.3263` (`w=2`) lên `0.3837` (`w=10`), trong khi `funny-comedy` (`0.4595 → 0.5065`) và `music-song` (`0.5427 → 0.5471`) đạt đỉnh tại `w=5`. Xu hướng này cũng rất rõ ở Exp 1 (Co-occurrence `w=1 → 2 → 5`), khi độ thưa giảm từ `96.32%` xuống `85.49%` còn các cặp chủ đề tăng mạnh (`director-film: 0.3955 → 0.6485 → 0.8615`, `funny-comedy: 0.3163 → 0.5334 → 0.7565`). Tuy vậy, thực nghiệm cũng cho thấy không phải mọi cặp chủ đề đều tăng đơn điệu đến `w=10` (chẳng hạn `horror-scary` giảm nhẹ `0.4628 → 0.4419 → 0.4096` do hai từ thường đứng sát nhau trong cụm ngắn) và chi phí huấn luyện tăng hơn 3 lần (`1.8551s → 5.8547s`).
+- **Prediction 3 (Dim `50 → 100 → 300`):** **Khớp hoàn toàn với dự đoán về điểm bão hòa và hiện tượng over-parameterized.** Trong Exp 4 (anti-leakage trên 1,600 train / 400 test, `vocab = 5,976`), tăng từ `d=50` lên `d=100` cải thiện rõ rệt hiệu năng phân loại cảm xúc từ `Test Acc = 0.7650` (`Test Macro-F1 = 0.7649`) lên mức cao nhất **`Test Acc = 0.7775` (`Test Macro-F1 = 0.7775`)**, với thời gian huấn luyện chỉ tăng nhẹ (`2.3832s → 2.5606s`) và dung lượng `2,334.4 KB`. Tuy nhiên, khi đẩy lên `d=300`, hiệu năng giảm xuống `Test Acc = 0.7625` (`Test Macro-F1 = 0.7624`, ngay cả `Train Acc` cũng giảm nhẹ từ `0.7881` xuống `0.7831`), đồng thời cosine của các cặp đồng nghĩa giảm dần (`film-movie: 0.9153 → 0.7972 → 0.7435`; `actor-actress: 0.8333 → 0.7762 → 0.7534`) dù chi phí tăng mạnh (`3.8273s`, `7,003.1 KB` — gấp 3 lần `d=100` và gấp 6 lần `d=50`). Điều này xác nhận trên corpus 1,600 văn bản, 300 chiều là dư tham số so với lượng mẫu ngữ cảnh quan sát được.
+- **Prediction 4 (Kích thước corpus):** **Khớp hoàn toàn với dự đoán, thậm chí được minh chứng ngay trên 2,000 review IMDb (`471,093` tokens, `|V| = 6,884` với `min_count = 5`).** Với các từ xuất hiện dày đặc và đa dạng ngữ cảnh trong miền phim như `film` (`3,343` lần), `movie` (`3,382` lần), `actor` (`188` lần), `actress` (`88` lần), 2,000 review đủ để phân bố đồng xuất hiện hội tụ ổn định (`film-movie = 0.8059–0.9151`, 5/6 phép analogy đạt `Hit@1`). Ngược lại, ngay ở quy mô gấp hàng chục lần 100 câu, các từ tần suất thấp hoặc lệch ngữ cảnh miền vẫn bị méo mạnh: `king` (`94` lần) và `queen` (`37` lần) không đủ ngữ cảnh hoàng gia và bị áp đảo bởi *Stephen King* / *The Lion King* khiến `king - man + woman` ra `stephen (0.5703)` (`Hit@1 = 0, Hit@5 = 0`); các từ hiếm như `table` (`21` lần) cũng còn nhiễu nền (`movie-table = 0.2943` ở Skip-gram). Vì vậy, với corpus chỉ 100 câu, dữ liệu quá thưa sẽ khiến hai từ đồng nghĩa như `doctor` và `physician` không thể đảm bảo có vector gần nhau.

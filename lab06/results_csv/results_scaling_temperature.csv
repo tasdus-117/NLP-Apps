@@ -1,0 +1,21 @@
+﻿Experiment,Mode,d_k,Score_Variance,Mean_Max_Weight,Mean_Entropy_nats,Section,Dataset,Temperature,Max_Weight,Entropy_nats,Top_Weights
+Scaling,Unscaled,4.0,4.0359,0.4308,1.7523,Scaling,,,,,
+Scaling,Scaled,4.0,1.009,0.2379,2.3742,Scaling,,,,,
+Scaling,Unscaled,16.0,16.029,0.6833,0.9182,Scaling,,,,,
+Scaling,Scaled,16.0,1.0018,0.2395,2.3714,Scaling,,,,,
+Scaling,Unscaled,64.0,65.7788,0.8491,0.3921,Scaling,,,,,
+Scaling,Scaled,64.0,1.0278,0.2508,2.347,Scaling,,,,,
+Scaling,Unscaled,256.0,258.4045,0.9254,0.1898,Scaling,,,,,
+Scaling,Scaled,256.0,1.0094,0.2512,2.3478,Scaling,,,,,
+Scaling,Unscaled,512.0,510.4383,0.9427,0.1375,Scaling,,,,,
+Scaling,Scaled,512.0,0.9969,0.2452,2.361,Scaling,,,,,
+,,,,,,Temperature,"calculations_s=[1,2,3]",0.25,0.9817,0.093,"[0.0003, 0.018, 0.9817]"
+,,,,,,Temperature,"calculations_s=[1,2,3]",0.5,0.8668,0.4411,"[0.0159, 0.1173, 0.8668]"
+,,,,,,Temperature,"calculations_s=[1,2,3]",1.0,0.6652,0.8324,"[0.09, 0.2447, 0.6652]"
+,,,,,,Temperature,"calculations_s=[1,2,3]",2.0,0.5065,1.0202,"[0.1863, 0.3072, 0.5065]"
+,,,,,,Temperature,"calculations_s=[1,2,3]",5.0,0.4018,1.0854,"[0.2693, 0.3289, 0.4018]"
+,,,,,,Temperature,exp1_sentence_scores,0.25,0.9769,0.1353,good=0.9769
+,,,,,,Temperature,exp1_sentence_scores,0.5,0.7639,0.9303,good=0.7639
+,,,,,,Temperature,exp1_sentence_scores,1.0,0.4161,1.8435,good=0.4161
+,,,,,,Temperature,exp1_sentence_scores,2.0,0.229,2.1885,good=0.2290
+,,,,,,Temperature,exp1_sentence_scores,5.0,0.1431,2.2854,good=0.1431

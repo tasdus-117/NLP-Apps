@@ -313,6 +313,90 @@ Worth the entertainment value of a rental, especially if you like action movies.
 
 **Không kết luận “Attention = explanation”.** Attention visualization chỉ biểu diễn phân phối attention weights. Token có attention cao chưa được chứng minh là nguyên nhân quyết định dự đoán; attention thấp cũng chưa đủ chứng minh token không ảnh hưởng kết quả. Không có weights cho phần bị cắt hoặc PAD trong các hình/thống kê này. Muốn kiểm tra quan hệ nhân quả cần can thiệp có kiểm soát (ví dụ masking/thay token, giữ ngữ cảnh cuối), ngoài phạm vi lần phân tích này. Chỉ một checkpoint, một seed và sáu mẫu chọn có chủ đích; chưa thể suy rộng nguyên nhân hay tỷ lệ lỗi của từng hiện tượng trên toàn dataset.
 
-## 6. Learning curves và confusion matrix (phần ngoài phạm vi giữ lại)
+## 6. Learning curves, Confusion matrix & Đính chính Head 4
 
-TODO: phân tích overfitting, underfitting, convergence, instability và các nhóm lỗi.
+### 6.1. Dữ liệu Learning Curves (`learning_curves.png`)
+
+![Learning curves của Transformer 4 heads và LSTM tại max_length=128](learning_curves.png)
+
+#### Lịch sử huấn luyện Transformer 4 heads, `T=128` (`history_transformer.csv`)
+**Nguồn:** `lab07/artifacts/experiments_19_22/history_transformer.csv` (Best checkpoint: **Epoch 3**, chọn theo `val_f1`).
+
+| Epoch | Train Loss | Train Acc | Train Prec | Train Rec | Train F1 | Val Loss | Val Acc | Val Prec | Val Rec | Val F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `0.5785` | `0.6792` | `0.6796` | `0.6792` | `0.6790` | `0.4855` | `0.7714` | `0.7714` | `0.7714` | `0.7714` |
+| 2 | `0.4273` | `0.8048` | `0.8048` | `0.8047` | `0.8047` | `0.4768` | `0.7690` | `0.7904` | `0.7683` | `0.7643` |
+| 3 | `0.3482` | `0.8475` | `0.8475` | `0.8475` | `0.8474` | `0.4156` | `0.8118` | `0.8131` | `0.8120` | `0.8117` |
+
+- Khoảng cách train–val tại Epoch 3: $\Delta\text{Loss} = \text{val} - \text{train} = +0.0675$; $\Delta\text{F1} = \text{train} - \text{val} = +0.0358$.
+- Điểm đáng chú ý tại Epoch 2: `val_loss` giảm nhẹ (`0.4855 → 0.4768`) nhưng `val_f1` giảm nhẹ (`0.7714 → 0.7643`) trước khi tăng mạnh ở Epoch 3 (`0.8117`).
+
+#### Lịch sử huấn luyện LSTM 1 layer, `T=128` (`history_lstm.csv`)
+**Nguồn:** `lab07/artifacts/experiments_19_22/history_lstm.csv` (Best checkpoint: **Epoch 1**, chọn theo `val_f1`).
+
+| Epoch | Train Loss | Train Acc | Train Prec | Train Rec | Train F1 | Val Loss | Val Acc | Val Prec | Val Rec | Val F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `0.6773` | `0.5708` | `0.5708` | `0.5707` | `0.5707` | `0.6409` | `0.6554` | `0.6561` | `0.6552` | `0.6548` |
+| 2 | `0.6232` | `0.6622` | `0.6631` | `0.6622` | `0.6617` | `0.6278` | `0.6614` | `0.6928` | `0.6624` | `0.6479` |
+| 3 | `0.6203` | `0.6542` | `0.6542` | `0.6542` | `0.6542` | `0.6156` | `0.6646` | `0.6962` | `0.6635` | `0.6496` |
+
+#### Phân tích Learning Curves (Overfitting / Underfitting / Convergence / Stability)
+- **Overfitting hay Underfitting:**
+  - Với **Transformer (4 heads, `T=128`)**, cả `train_loss` (`0.5785 → 0.4273 → 0.3482`) và `val_loss` (`0.4855 → 0.4768 → 0.4156`) đều giảm rõ qua 3 epochs, đồng thời `val_f1` đạt mức cao nhất tại Epoch 3 (`0.8117`, bám sát kết quả test `0.8107`). Khoảng cách train–val tại Epoch 3 ở mức vừa phải ($\Delta\text{Loss} = +0.0675$, $\Delta\text{F1} = +0.0358$), cho thấy mô hình đang khái quát hóa tốt và **chưa có dấu hiệu overfitting nghiêm trọng** (vì `val_loss` vẫn đang đi xuống và `val_f1` vẫn tăng rõ; nếu huấn luyện thêm epoch mô hình vẫn còn dư địa hội tụ trước khi cần theo dõi overfitting).
+  - Ngược lại, **LSTM (1 layer, `T=128`, `last_hidden`)** thể hiện rõ tình trạng **underfitting / khó tối ưu** trong ngân sách 3 epochs với Adam LR `0.001`: cả `train_loss` (`0.6773 → 0.6203`) lẫn `val_loss` (`0.6409 → 0.6156`) đều chững quanh `~0.62` (không xa mức nhị phân ngẫu nhiên $\ln 2 \approx 0.693$), `val_f1` đi ngang quanh `0.65` (`0.6548 → 0.6479 → 0.6496`, checkpoint tốt nhất nằm ngay Epoch 1 và test F1 chỉ đạt `0.6478`). Việc phải nén thông tin của 128 bước tuần tự vào trạng thái ẩn cuối khiến gradient lan truyền dài và học chậm hơn đáng kể so với Transformer dùng self-attention kết hợp masked mean pooling. Ngoài ra, chênh lệch tăng giữa `val_prec` (`0.6928 → 0.6962`) và `val_rec` (`0.6624 → 0.6635`) ở Epoch 2–3 của LSTM gợi ý phân bố dự đoán giữa hai lớp bị lệch.
+- **Hiện tượng hội tụ và độ ổn định (Convergence & Stability):**
+  - Ở Epoch 1, cả Transformer (`train_loss = 0.5785` > `val_loss = 0.4855`; `train_f1 = 0.6790` < `val_f1 = 0.7714`) lẫn LSTM (`train_loss = 0.6773` > `val_loss = 0.6409`) đều có chỉ số validation tốt hơn train. Đây là hệ quả bình thường của quy trình đo: `train_loss` là trung bình cộng dồn trên các batch khi trọng số còn đang cập nhật từ khởi tạo ngẫu nhiên và có bật `dropout = 0.1`, trong khi `val_loss` được đánh giá ở **cuối epoch** sau khi trọng số đã cải thiện và chuyển sang chế độ `eval()` (tắt dropout).
+  - Tại Epoch 2 của Transformer, `val_loss` giảm nhẹ (`0.4855 → 0.4768`) nhưng `val_f1` hơi võng xuống (`0.7714 → 0.7643`) kèm theo `val_prec` tăng (`0.7714 → 0.7904`) còn `val_rec` giảm nhẹ (`0.7714 → 0.7683`). Dao động nhỏ này phản ánh sự dịch chuyển tạm thời của ranh giới quyết định giữa hai lớp khi mô hình còn đang tối ưu, trước khi ổn định lại và tăng mạnh ở Epoch 3 (`val_f1 = 0.8117`).
+
+---
+
+### 6.2. Confusion Matrix trên 25.000 mẫu test (`confusion_matrix.png`)
+
+![Confusion matrix trên 25.000 mẫu test của Transformer 4 heads, T=128](confusion_matrix.png)
+
+**Nguồn:** `lab07/artifacts/summary/confusion_matrix.csv` (Transformer 4 heads, `T=128`, Epoch 3).
+
+| Nhãn thật \ Dự đoán | Predicted Negative (`0`) | Predicted Positive (`1`) | Tổng hàng |
+|---|---:|---:|---:|
+| **True Negative (`0`)** | **TN = `9,712`** | **FP = `2,788`** | `12,500` |
+| **True Positive (`1`)** | **FN = `1,940`** | **TP = `10,560`** | `12,500` |
+| **Tổng cột** | `11,652` | `13,348` | `25,000` |
+
+**Các chỉ số suy ra trực tiếp từ bảng trên:**
+- **Overall Accuracy:** $(9712 + 10560) / 25000 = 20272 / 25000 = \mathbf{0.81088}$ (tổng lỗi = `4,728`, tức `18.912%`).
+- **Lớp Negative (`0`):** Precision = $9712 / 11652 = 0.8335$; Recall = $9712 / 12500 = 0.7770$; F1 = $0.8042$.
+- **Lớp Positive (`1`):** Precision = $10560 / 13348 = 0.7911$; Recall = $10560 / 12500 = 0.8448$; F1 = $0.8171$.
+- **Tỷ lệ lỗi bất đối xứng:** $\text{FP} = 2788$ (`22.30%` mẫu Negative bị đoán nhầm thành Positive) lớn hơn $\text{FN} = 1940$ (`15.52%` mẫu Positive bị đoán nhầm thành Negative) — chênh lệch `+848` lỗi nghiêng về dự đoán Positive (`13,348` vs `11,652`).
+
+#### Phân tích bất đối xứng FP vs FN và liên hệ với các mẫu sai
+- Mặc dù tập test cân bằng tuyệt đối (`12,500` Negative và `12,500` Positive), mô hình thể hiện **thiên lệch dự đoán về phía Positive**: số lượng dự đoán Positive là `13,348` (`53.39%`) so với `11,652` (`46.61%`) cho Negative. Do đó, lỗi **False Positive (`2,788`) cao hơn False Negative (`1,940`) thêm `848` mẫu**, làm Recall lớp Positive (`0.8448`) vượt rõ Recall lớp Negative (`0.7770`), trong khi Precision lớp Negative (`0.8335`) lại cao hơn lớp Positive (`0.7911`).
+- **Liên hệ giả thuyết với 3 mẫu sai ở Mục 4:** Hai trong ba mẫu sai được khảo sát rơi đúng vào nhóm **False Positive** (`test[28]` và `test[1]`):
+  - Ở `test[28]` (không truncation, `P(Positive) = 0.532658`), văn bản mở đầu bằng nhiều cụm từ khen (`pleasure`, `brilliant`, `recommended`) trước khi chuyển ngoặt sau `However,` và kết thúc bằng phủ định (`isn't very good`, `is...don't`). Với 1 encoder layer kết hợp masked mean pooling, tín hiệu tích cực xuất hiện sớm có thể kéo biểu diễn trung bình sang phía Positive nếu mô hình chưa nắm chắc phạm vi phủ định/đối lập.
+  - Ở `test[1]` (truncation 217 → 128 token, `P(Positive) = 0.580980`), 128 token giữ lại vẫn chứa nhiều từ mang sắc thái tích cực (`great`, `entertaining`, `clever`), còn câu kết đánh giá thấp (`Not bad. Not good. Passable 4.`) nằm sau ngưỡng cắt nên không hề được đưa vào mô hình.
+  - Chiều lỗi ngược lại là **False Negative** ở `test[12514]` (không truncation, `P(Negative) = 0.552800`), nơi review Positive chứa phủ định theo ngữ cảnh (`not for erotic purposes but...`), từ mang sắc thái phê phán của công chúng (`criticism`) và nhiều tên riêng `UNK`.
+- Các liên hệ trên chỉ là **giả thuyết định tính** rút từ các trường hợp đã kiểm tra, chưa phải kết luận nhân quả đại diện cho toàn bộ `2,788` mẫu FP hay `1,940` mẫu FN trên tập test.
+
+---
+
+### 6.3. Phân tích Attention Heads (`attention_heads.png`) & Đính chính Head 4 (`validation_index = 86`)
+
+![Bản đồ nhiệt 4 attention heads ở layer 1 cho mẫu validation index 86](attention_heads.png)
+
+**Mẫu 1 — `validation_index = 86` (`source_id = 15780`, $N = 18$ tokens, đã loại PAD):**  
+`0:i`, `1:don't`, `2:know`, `3:why`, `4:i`, `5:like`, `6:this`, `7:movie`, `8:so`, `9:well,`, `10:but`, `11:i`, `12:never`, `13:get`, `14:tired`, `15:of`, `16:watching`, `17:it.`
+
+> **Đính chính lỗi đọc nhầm cột trước đây ở Cell 52:** Đối chiếu trực tiếp tensor attention (`artifacts/summary/validation_attention.pt`) và biểu đồ `attention_heads.png` xác nhận rằng trên **Head 4**, cột tập trung cao nhất là **`3:why` (`0.4163`)** — **KHÔNG phải** `2:know` (thực tế `2:know` chỉ có trọng số trung bình **`0.0043`** ở Head 4 và hiển thị tối đen trên heatmap). Ô có trọng số lớn nhất của Head 4 là cặp `q=9:well, → k=3:why = 0.7544`.
+
+| Head | Normalized Entropy | Top-1 Key | Top-2 Key | Top-3 Key | Top-4 Key | Top-5 Key | Trọng số `2:know` | Cặp (Query → Key) lớn nhất |
+|---|---:|---|---|---|---|---|---:|---|
+| **Head 1** | `0.8196` | `9:well,` (`0.1898`) | `1:don't` (`0.1640`) | `7:movie` (`0.0879`) | `3:why` (`0.0861`) | `6:this` (`0.0718`) | `0.0515` | `4:i → 1:don't` (`0.4048`) |
+| **Head 2** | `0.7485` | `16:watching` (`0.2008`) | `3:why` (`0.1054`) | `8:so` (`0.1000`) | `7:movie` (`0.0848`) | `4:i` (`0.0742`) | `0.0222` | `15:of → 16:watching` (`0.8019`) |
+| **Head 3** | `0.7653` | `3:why` (`0.2083`) | `16:watching` (`0.1358`) | `5:like` (`0.1143`) | `1:don't` (`0.0944`) | `14:tired` (`0.0622`) | `0.0518` | `3:why → 3:why` (`0.5606`) |
+| **Head 4** | `0.6555` | **`3:why` (`0.4163`)** | `17:it.` (`0.0954`) | `13:get` (`0.0832`) | `10:but` (`0.0772`) | `8:so` (`0.0578`) | `0.0043` | `9:well, → 3:why` (`0.7544`) |
+
+**Cosine similarity giữa các head (Mẫu 1):** max = `H3–H4 = 0.5897`, min = `H1–H4 = 0.3339`.
+
+#### Nhận xét đính chính Head 4 và diễn giải cẩn trọng theo nguyên tắc “Attention is not Explanation”
+- **Tác động của việc đính chính `3:why = 0.4163` (thay vì `2:know = 0.0043`):** Khi đối chiếu số liệu gốc, Head 4 là head có phân bố sắc nét nhất trong 4 head (normalized entropy thấp nhất `0.6555`), tạo thành một dải dọc sáng rõ tại đúng cột **`3:why`** (trọng số trung bình `0.4163`, đạt đỉnh `0.7544` ở `9:well, → 3:why`), trong khi `2:know` gần như không nhận trọng số (`0.0043`). Sự sai lệch trước đây cho thấy việc đọc heatmap thuần bằng mắt thường ở trục nhãn dày rất dễ lệch cột nếu không kiểm chứng trực tiếp bằng chỉ số trên tensor.
+- **Sự khác biệt phân bố giữa các head trên cùng một câu:** Bốn head không hội tụ về cùng một mẫu phân bố (cosine similarity chỉ ở mức `0.3339` đến `0.5897`). Cụ thể, trên mẫu này: **Head 1** (`entropy = 0.8196`) phân tán nhất, nhấn nhẹ vào `9:well,` (`0.1898`) và `1:don't` (`0.1640`); **Head 2** (`entropy = 0.7485`) nổi bật ở cột `16:watching` (`0.2008`, cực đại `15:of → 16:watching = 0.8019`); **Head 3** (`entropy = 0.7653`) phân bổ đồng thời lên `3:why` (`0.2083`), `16:watching` (`0.1358`) và `5:like` (`0.1143`); còn **Head 4** (`entropy = 0.6555`) tập trung mạnh nhất vào `3:why` (`0.4163`).
+- **Chỉ nêu giả thuyết — không đồng nhất attention với lý do nhân quả:** Việc Head 4 tập trung cao vào một token chức năng/nghi vấn như `3:why`, hay Head 2 tập trung mạnh vào cặp cục bộ `15:of → 16:watching`, **chỉ gợi ra giả thuyết** rằng các head có thể đang gom thông tin từ các điểm neo khác nhau trong câu (ví dụ liên kết cục bộ, điểm neo cấu trúc hoặc một dạng attention sink) để bổ trợ biểu diễn ở tầng 1. Không được kết luận rằng từ `3:why` là nguyên nhân quyết định nhãn dự đoán hay gán cứng chức năng cú pháp/ngữ nghĩa cho từng head từ một vài mẫu: trọng số attention chỉ là một phần của phép biến đổi trước khi đi qua $V$, $W_O$, kết nối dư, LayerNorm, FFN và masked mean pooling. Mọi suy luận nhân quả đều đòi hỏi thí nghiệm can thiệp có kiểm soát (ablation/masking) ngoài phạm vi biểu đồ này.

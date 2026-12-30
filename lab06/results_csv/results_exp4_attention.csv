@@ -1,3 +1,3 @@
-Model,Accuracy,F1,Training time,Parameters
-LSTM,0.702,0.667,3.22s,"673,345"
-Attention,0.7996,0.7996,6.78s,"652,545"
+﻿Model,Best_Epoch,Val_Macro_F1,Test_Accuracy,Test_Macro_Precision,Test_Macro_Recall,Test_Macro_F1,Train_Time_s,Peak_GPU_MB,Params
+LSTMClassifier,6,0.7904,0.7917,0.8082,0.7917,0.7889,11.065,208.76,2692225
+SelfAttentionClassifier,6,0.8356,0.8217,0.8218,0.8217,0.8217,3.311,190.07,2609921

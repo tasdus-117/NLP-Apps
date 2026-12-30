@@ -1,4 +1,4 @@
-max_length,pct_retained,train_time,val_loss,test_f1,test_acc,memory_mb
-50,21.54,1.75,0.5406,0.7257,0.7189,109.83
-100,41.6,1.8,0.5525,0.7107,0.7254,136.39
-200,68.66,1.8,0.6506,0.5575,0.6473,185.9
+Experiment,Model,Representation,Max_Length,Pct_Tokens_Retained,Params,Best_Epoch,Train_Time_s,Peak_GPU_Mem_MB,Val_Loss,Test_Accuracy,Test_Precision_Macro,Test_Recall_Macro,Test_Macro_F1
+Exp5_SeqLen,GRU (max_len=50),Embedding(128) + Packed GRU,50,21.55,2659201,8,14.15,136.89,0.5304,0.7632,0.764,0.7632,0.7631
+Exp5_SeqLen,GRU (max_len=100),Embedding(128) + Packed GRU,100,41.62,2659201,6,22.54,156.35,0.4249,0.817,0.8172,0.817,0.8169
+Exp5_SeqLen,GRU (max_len=200),Embedding(128) + Packed GRU,200,68.73,2659201,8,40.54,190.32,0.3683,0.8609,0.861,0.8609,0.8609

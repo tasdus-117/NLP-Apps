@@ -1,0 +1,29 @@
+﻿Section,Item,Metric_1_Name,Metric_1_Value,Metric_2_Name,Metric_2_Value,Metric_3_Name,Metric_3_Value,Extra_Info
+Exp2B_Scaling,Unscaled_dk=4,Score_Variance,4.0359,Mean_Max_Weight,0.4308,Mean_Entropy_nats,1.7523,"B=64,T=16,dk=4"
+Exp2B_Scaling,Scaled_dk=4,Score_Variance,1.009,Mean_Max_Weight,0.2379,Mean_Entropy_nats,2.3742,"B=64,T=16,dk=4"
+Exp2B_Scaling,Unscaled_dk=16,Score_Variance,16.029,Mean_Max_Weight,0.6833,Mean_Entropy_nats,0.9182,"B=64,T=16,dk=16"
+Exp2B_Scaling,Scaled_dk=16,Score_Variance,1.0018,Mean_Max_Weight,0.2395,Mean_Entropy_nats,2.3714,"B=64,T=16,dk=16"
+Exp2B_Scaling,Unscaled_dk=64,Score_Variance,65.7788,Mean_Max_Weight,0.8491,Mean_Entropy_nats,0.3921,"B=64,T=16,dk=64"
+Exp2B_Scaling,Scaled_dk=64,Score_Variance,1.0278,Mean_Max_Weight,0.2508,Mean_Entropy_nats,2.347,"B=64,T=16,dk=64"
+Exp2B_Scaling,Unscaled_dk=256,Score_Variance,258.4045,Mean_Max_Weight,0.9254,Mean_Entropy_nats,0.1898,"B=64,T=16,dk=256"
+Exp2B_Scaling,Scaled_dk=256,Score_Variance,1.0094,Mean_Max_Weight,0.2512,Mean_Entropy_nats,2.3478,"B=64,T=16,dk=256"
+Exp2B_Scaling,Unscaled_dk=512,Score_Variance,510.4383,Mean_Max_Weight,0.9427,Mean_Entropy_nats,0.1375,"B=64,T=16,dk=512"
+Exp2B_Scaling,Scaled_dk=512,Score_Variance,0.9969,Mean_Max_Weight,0.2452,Mean_Entropy_nats,2.361,"B=64,T=16,dk=512"
+Exp2B_Temperature,"calculations_s=[1,2,3]_T=0.25",Max_Weight,0.9817,Entropy_nats,0.093,Temperature,0.25,"[0.0003, 0.018, 0.9817]"
+Exp2B_Temperature,"calculations_s=[1,2,3]_T=0.5",Max_Weight,0.8668,Entropy_nats,0.4411,Temperature,0.5,"[0.0159, 0.1173, 0.8668]"
+Exp2B_Temperature,"calculations_s=[1,2,3]_T=1.0",Max_Weight,0.6652,Entropy_nats,0.8324,Temperature,1.0,"[0.09, 0.2447, 0.6652]"
+Exp2B_Temperature,"calculations_s=[1,2,3]_T=2.0",Max_Weight,0.5065,Entropy_nats,1.0202,Temperature,2.0,"[0.1863, 0.3072, 0.5065]"
+Exp2B_Temperature,"calculations_s=[1,2,3]_T=5.0",Max_Weight,0.4018,Entropy_nats,1.0854,Temperature,5.0,"[0.2693, 0.3289, 0.4018]"
+Exp2B_Temperature,exp1_sentence_scores_T=0.25,Max_Weight,0.9769,Entropy_nats,0.1353,Temperature,0.25,good=0.9769
+Exp2B_Temperature,exp1_sentence_scores_T=0.5,Max_Weight,0.7639,Entropy_nats,0.9303,Temperature,0.5,good=0.7639
+Exp2B_Temperature,exp1_sentence_scores_T=1.0,Max_Weight,0.4161,Entropy_nats,1.8435,Temperature,1.0,good=0.4161
+Exp2B_Temperature,exp1_sentence_scores_T=2.0,Max_Weight,0.229,Entropy_nats,2.1885,Temperature,2.0,good=0.2290
+Exp2B_Temperature,exp1_sentence_scores_T=5.0,Max_Weight,0.1431,Entropy_nats,2.2854,Temperature,5.0,good=0.1431
+Exp4_IMDb_25k_Test,LSTMClassifier,Test_Accuracy,0.7917,Test_Macro_F1,0.7889,Train_Time_s,11.065,Macro_P=0.8082;Macro_R=0.7917;Peak_GPU_MB=208.76;Params=2692225;Best_Epoch=6
+Exp4_IMDb_25k_Test,SelfAttentionClassifier,Test_Accuracy,0.8217,Test_Macro_F1,0.8217,Train_Time_s,3.311,Macro_P=0.8218;Macro_R=0.8217;Peak_GPU_MB=190.07;Params=2609921;Best_Epoch=6
+Exp5_GPU_Cost,T=32,Matrix_Elements_T2,1024.0,Fwd_Bwd_Time_ms,0.6747,Peak_GPU_MB,107.46,Shape=32x32;Rel_T2_vs_32=1.0x
+Exp5_GPU_Cost,T=64,Matrix_Elements_T2,4096.0,Fwd_Bwd_Time_ms,0.7125,Peak_GPU_MB,109.71,Shape=64x64;Rel_T2_vs_32=4.0x
+Exp5_GPU_Cost,T=128,Matrix_Elements_T2,16384.0,Fwd_Bwd_Time_ms,0.7475,Peak_GPU_MB,114.58,Shape=128x128;Rel_T2_vs_32=16.0x
+Exp5_GPU_Cost,T=256,Matrix_Elements_T2,65536.0,Fwd_Bwd_Time_ms,0.7379,Peak_GPU_MB,131.58,Shape=256x256;Rel_T2_vs_32=64.0x
+Exp5_GPU_Cost,T=512,Matrix_Elements_T2,262144.0,Fwd_Bwd_Time_ms,1.5507,Peak_GPU_MB,189.58,Shape=512x512;Rel_T2_vs_32=256.0x
+Exp5_GPU_Cost,T=1024,Matrix_Elements_T2,1048576.0,Fwd_Bwd_Time_ms,6.4544,Peak_GPU_MB,401.58,Shape=1024x1024;Rel_T2_vs_32=1024.0x

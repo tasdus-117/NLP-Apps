@@ -1,33 +1,22 @@
-## Reflection — Từ Word2Vec đến Transformer
+# LAB 03 — Reflection
 
-### 1. Bảng so sánh các phương pháp biểu diễn từ
+## 1. Bảng so sánh 4 phương pháp biểu diễn từ
+| Tiêu chí | TF-IDF | Co-occurrence | Word2Vec (Static) | Contextual Embeddings (BERT) |
+| :--- | :--- | :--- | :--- | :--- |
+| Loại vector | Sparse | Sparse | Dense | Dense |
+| Quan hệ ngữ nghĩa | Xem mỗi từ là một trục trực giao độc lập theo tần suất văn bản; không phản ánh độ gần phân bố giữa các từ khác mặt chữ (tích vô hướng bằng `0` giữa `film` và `movie`), nhưng mạnh về khớp từ khóa chính xác. | Nắm bắt trực tiếp thống kê đồng xuất hiện cục bộ trong cửa sổ `w` (`film-movie = 0.8060`, `director-film = 0.8615` tại `w=5`), nhưng chưa nén chiều nên dễ nhiễu bởi từ tần suất cao nếu thiếu PPMI (`good-bad = 0.9151`, `film-car = 0.4866`). | Mã hóa mẫu đồng xuất hiện vào không gian liên tục ít chiều, phản ánh rõ độ gần hình học giữa từ đồng nghĩa và quan hệ tuyến tính (`film-movie = 0.8059–0.9151`, `actor-actress = 0.7725–0.9077`, analogy `Hit@1 = 83.33%`), nhưng vẫn kéo gần các cặp trái nghĩa chia sẻ ngữ cảnh (`good-bad = 0.5912–0.7508`). | Sinh biểu diễn động phụ thuộc toàn bộ câu nhờ cơ chế Self-Attention hai chiều, phản ánh tốt cấu trúc cú pháp, phạm vi phủ định và tương quan ngữ cảnh tầm xa thay vì chỉ dựa trên đồng xuất hiện cục bộ cố định. |
+| Xử lý từ đa nghĩa | Không phân biệt được; mọi lần xuất hiện của cùng một chuỗi từ đều ánh xạ vào cùng một chỉ mục từ vựng. | Không tách được nghĩa; tất cả lượt đồng xuất hiện thuộc các nghĩa khác nhau bị cộng dồn vào chung một hàng trong ma trận. | Không tách được nghĩa (1 từ = 1 vector cố định trong bảng tra cứu), nên vector bị chồng chập theo tần suất nghĩa chi phối corpus (ví dụ `king` trên IMDb bị kéo về *Stephen King* / *The Lion King*). | Phân tách tốt từ đa nghĩa vì mỗi lần xuất hiện của từ trong từng câu cụ thể được tính ra một vector khác nhau tùy thuộc ngữ cảnh xung quanh. |
+| Chi phí & Bộ nhớ | Thấp khi lưu dạng thưa $O(\text{nnz})$ và tính nhanh trên CPU, nhưng số chiều tăng tuyến tính theo kích thước từ vựng $\|V\|$. | Bộ nhớ tăng bậc hai $O(\|V\|^2)$ nếu lưu đặc (trên IMDb với `\|V\|=2,000` đã tốn `15,625.0 KB` dù độ thưa `85.49%–96.32%`); xây dựng nhanh trên tập nhỏ (`0.07–0.27s`) nhưng kém khả năng mở rộng khi $\|V\|$ lớn. | Gọn nhẹ $O(\|V\| \times d)$ (`\|V\|=6,884, d=100` chỉ tốn `2,689.1 KB`, nhỏ hơn gần 6 lần Co-occurrence dù từ vựng lớn gấp 3.4 lần; huấn luyện CPU `0.99s` CBOW / `3.23s` Skip-gram; `d=50/100/300` tốn `1,167.2 / 2,334.4 / 7,003.1 KB`). | Rất cao: hàng trăm triệu tham số (hàng trăm MB đến nhiều GB), chi phí Self-Attention bậc hai theo độ dài chuỗi $O(L^2)$, thường yêu cầu GPU để huấn luyện/tinh chỉnh và có độ trễ suy luận cao hơn nhiều so với tra cứu bảng vector tĩnh. |
 
-| Representation | Context-dependent? | Sparse/Dense | Một từ có nhiều vector? |
-| :--- | :--- | :--- | :--- |
-| **TF-IDF** | Không | Sparse| Không |
-| **Co-occurrence** | Không | Sparse | Không |
-| **Word2Vec** | Không | Dense | Không |
-| **Contextual embedding** | Có | Dense | Có |
+## 2. Giới hạn của Static Embeddings với từ đa nghĩa (ví dụ `"bank"`)
+- Về bản chất toán học, các mô hình static embedding như Word2Vec chỉ lưu duy nhất một bảng trọng số $W \in \mathbb{R}^{|V| \times d}$, ánh xạ mỗi mục từ thành **đúng một vector cố định** bất kể vị trí câu hay ngữ cảnh xung quanh. Các vector này chỉ là kết quả nén các mẫu đồng xuất hiện thống kê trên toàn bộ corpus huấn luyện thành vị trí hình học trong không gian $\mathbb{R}^d$.
+- Xét từ đa nghĩa `"bank"`: trong corpus tổng quát, `"bank"` xuất hiện trong ít nhất hai cụm ngữ cảnh hoàn toàn tách biệt — tài chính (`"bank account"`, `"deposit money"`, `"loan"`) và địa lý (`"river bank"`, `"sitting by the bank"`, `"water"`). Khi tối ưu hàm mục tiêu Word2Vec, mọi mẫu huấn luyện từ cả hai cụm ngữ cảnh đều cập nhật lên cùng một vector $\vec{v}_{\text{bank}}$. Kết quả là $\vec{v}_{\text{bank}}$ trở thành một điểm pha trộn có trọng số theo tần suất (trung bình chồng chập giữa hai cụm) hoặc bị kéo lệch hẳn về nghĩa xuất hiện dày hơn trong tập dữ liệu, khiến phép đo cosine không thể phân tách hai nghĩa tại thời điểm suy luận.
+- Hiện tượng này tái diễn trực tiếp trong thực nghiệm trên `stanfordnlp/imdb` ở phép toán analogy **`king - man + woman -> stephen (0.5703), shirley (0.548), lion (0.548)`** (kỳ vọng `queen`, `Hit@1 = 0`, `Hit@5 = 0`). Trên tập review phim, từ `king` (`freq = 94`) xuất hiện chủ yếu trong cụm tên riêng *Stephen King* và tên phim *The Lion King*, còn `queen` (`freq = 37`) xuất hiện nhiều trong các cụm như `drag queen` hoặc `teen sex queen`. Do chỉ tồn tại một vector tĩnh duy nhất cho `king`, thống kê đồng xuất hiện đặc thù của miền điện ảnh (domain shift) lấn át hoàn toàn nghĩa quân chủ, kéo $\vec{v}_{\text{king}}$ vào lân cận tên riêng và làm đổ vỡ phép cộng trừ vector tuyến tính. Đây chính là giới hạn cốt lõi thúc đẩy sự chuyển dịch sang các mô hình biểu diễn phụ thuộc ngữ cảnh như BERT.
 
----
+## 3. Bài học rút ra từ thực nghiệm thật (Anti-Leakage Exp 4 & Semantic Search)
+- **Kỷ luật chống Data Leakage và lựa chọn số chiều hợp lý (Exp 4):** Nếu huấn luyện Word2Vec trên toàn bộ 2,000 review trước khi chia train/test, thống kê đồng xuất hiện của tập kiểm thử sẽ rò rỉ vào không gian vector, làm kết quả phân loại lạc quan sai lệch. Khi tách phân tầng nghiêm ngặt **1,600 train / 400 test** (`random_state=42`) và chỉ huấn luyện Word2Vec trên 1,600 review train (`vocab = 5,976`), kết quả cho thấy tăng số chiều không đồng nghĩa với tăng hiệu năng: `d=100` đạt kết quả tốt nhất trên tập test (**`Test Acc = 0.7775`**, **`Test Macro-F1 = 0.7775`**, `Train Time = 2.5606s`, `Size = 2,334.4 KB`), vượt cả `d=50` (`Test Macro-F1 = 0.7649`, `1,167.2 KB`) lẫn `d=300` (`Test Macro-F1 = 0.7624`, `7,003.1 KB`, `3.8273s`). Trên 1,600 văn bản, `d=300` bị dư tham số (over-parameterized), tốn bộ nhớ gấp 3 lần `d=100` và gấp 6 lần `d=50` nhưng lại suy giảm cả điểm tương đồng nội tại (`film-movie`: `0.9153 → 0.7972 → 0.7435`) lẫn hiệu năng phân loại đích. Đồng thời, việc `d=50` có cosine nội tại cao nhất nhưng `d=100` mới có Macro-F1 cao nhất cho thấy luôn cần đánh giá song song cả chỉ số nội tại lẫn bài toán downstream.
+- **Ưu thế và giới hạn của Semantic Search dùng Cosine Embedding:** Trên 300 review chưa từng thấy từ `imdb["test"]`, tìm kiếm khớp chính xác tất cả từ khóa (`Exact-All`) thất bại hoàn toàn ở 3/4 truy vấn (`0` kết quả) và chỉ tìm thấy `1` tài liệu ở truy vấn `beautiful music song soundtrack`. Việc nâng cấp sang Semantic Search bằng trung bình vector Word2Vec Skip-gram kết hợp Cosine Similarity khắc phục được giới hạn trùng mặt chữ, đạt Top-3 Mean Cosine `0.7529–0.8371` (cao hơn Keyword Top-3 Mean Cosine `0.6991–0.7793`) và truy xuất được các review gần về phân bố từ vựng dù không trùng chuỗi chính xác (như bắt được `humorous` cho truy vấn `funny romantic comedy humor` ở `[Doc #007 | cos=0.7727]`, hay 4/10 tài liệu trong Top-10 không có từ khóa khớp trực tiếp ở truy vấn `scary horror monster killer`). Tuy nhiên, phương pháp trung bình hóa static embedding vẫn lộ rõ hạn chế khi bỏ qua thứ tự từ, cực tính cảm xúc và chịu ảnh hưởng của hiện tượng dị hướng (anisotropy), dẫn đến false positive như `[Doc #265 | cos=0.8008 | exact=[]]` (phim đô vật Hulk Hogan lọt Top-2 truy vấn kinh dị) hoặc `[Doc #222 | NEG | cos=0.7846]` (review chê phim hài lọt Top-2 truy vấn hài lãng mạn). Trong ứng dụng thực tế, cần kết hợp tìm kiếm lai (hybrid BM25 + dense retrieval), gán trọng số TF-IDF khi gộp vector hoặc dùng sentence embeddings theo ngữ cảnh.
 
-### 2. Tại sao từ "bank" cần contextual representation?
-
-Từ **"bank"** là một từ đa nghĩa điển hình trong ngôn ngữ tự nhiên. Ý nghĩa của nó thay đổi hoàn toàn tùy thuộc vào các từ ngữ xung quanh trong câu:
-*   *Câu 1:* "He deposited money into his account at the **bank**." (Ngân hàng - Tài chính)
-*   *Câu 2:* "They sat together on the grassy **bank** of the river." (Bờ sông - Tự nhiên)
-
-**Hạn chế của mô hình tĩnh như Word2Vec:**
-Trong các mô hình tĩnh, mỗi từ vựng chỉ được gán **duy nhất một vector cố định** trong toàn bộ không gian không phụ thuộc vào ngữ cảnh. 
-* Nếu mô hình cố gắng biểu diễn cả hai nghĩa "ngân hàng" và "bờ sông" bằng một vector duy nhất, tọa độ của vector đó sẽ bị kéo về điểm trung gian giữa hai miền ngữ nghĩa. 
-* Hậu quả là vector không phản ánh chính xác nghĩa nào cả, gây ra sự nhầm lẫn lớn trong các tác vụ xử lý ngôn ngữ phức tạp.
-
-**Giải pháp từ Contextual Embeddings (Transformer / BERT):**
-Các mô hình hiện đại dựa trên kiến trúc Transformer tạo ra biểu diễn động. Vector của từ **"bank"** sẽ **được tính toán trực tiếp dựa trên toàn bộ các từ xung quanh nó** thông qua cơ chế Self-Attention. 
-* Khi đi kèm với các từ như *money, account*, vector của **"bank"** sẽ dịch chuyển sâu vào không gian tài chính.
-* Khi đi kèm với các từ như *river, grassy*, vector của **"bank"** sẽ dịch chuyển sang không gian địa lý tự nhiên. 
-
-Do đó, **contextual representation** là yếu tố cốt lõi giúp mô hình hiểu và phân biệt chính xác các tầng nghĩa khác nhau của từ vựng theo từng hoàn cảnh cụ thể.
-
-### 3. AI đã được sử dụng ở những phần nào và đóng góp cụ thể là gì?
-AI đã hỗ trợ trong việc viết code và sinh ra các câu trả lời dựa trên định hướng và ý tưởng ban đầu của em. Sau đó, em kiểm tra, tinh chỉnh và viết lại các nội dung này để đảm bảo câu từ mạch lạc, dễ hiểu và phản ánh đúng quá trình tư duy cá nhân.
+## 4. AI Usage Statement
+- **Phạm vi AI hỗ trợ kỹ thuật:** AI được sử dụng để hỗ trợ tái cấu trúc mô-đun `cooccurrence.py` theo NumPy thuần kèm bộ kiểm thử đơn vị, xây dựng quy trình thực nghiệm chống data leakage trong `word_embedding.ipynb` trên tập dữ liệu thật `stanfordnlp/imdb`, chuẩn hóa xuất kết quả ra `results.csv` và hỗ trợ trình bày tài liệu kỹ thuật `README.md`.
+- **Phạm vi tự thực hiện và chịu trách nhiệm:** Toàn bộ phần dự đoán trước thực nghiệm và bài tập tự luận (`prediction.md`), các bước tính tay ma trận đồng xuất hiện/cosine/analogy (`calculations.md`), phân tích lỗi dựa trên trích dẫn ngữ cảnh thật (`error_analysis.md`) và bảng so sánh, phân tích đa nghĩa, bài học thực nghiệm trong `reflection.md` đều do tôi trực tiếp kiểm tra số liệu đối chiếu với `results.csv`, hoàn thiện lập luận và chịu trách nhiệm về tính chính xác, trung thực học thuật.

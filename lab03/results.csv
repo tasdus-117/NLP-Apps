@@ -1,6 +1,126 @@
-Similar_Word,Cosine_Similarity
-physician,1.0000000000000002
-works,0.8616404368553291
-clinic,0.8164965809277259
-hospital,0.8164965809277259
-patient,0.8164965809277259
+Experiment,Model_Config,Metric,Target,Value,Notes
+Exp1_Cooccurrence,Cooc_w1_V2000,Sparsity_pct,matrix,96.3237,"non_zero=147054/4000000, build_time=0.0695s"
+Exp1_Cooccurrence,Cooc_w1_V2000,Build_Time_s,matrix,0.0695,size_kb=15625.0
+Exp1_Cooccurrence,Cooc_w1_V2000,Cosine_Similarity,film-movie,0.8442,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w1_V2000,Cosine_Similarity,good-great,0.783,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w1_V2000,Cosine_Similarity,bad-terrible,0.7254,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w1_V2000,Cosine_Similarity,actor-actress,0.4939,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w1_V2000,Cosine_Similarity,funny-comedy,0.3163,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w1_V2000,Cosine_Similarity,director-film,0.3955,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w1_V2000,Cosine_Similarity,good-bad,0.7603,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w1_V2000,Cosine_Similarity,film-car,0.1864,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w2_V2000,Sparsity_pct,matrix,93.0664,"non_zero=277343/4000000, build_time=0.1055s"
+Exp1_Cooccurrence,Cooc_w2_V2000,Build_Time_s,matrix,0.1055,size_kb=15625.0
+Exp1_Cooccurrence,Cooc_w2_V2000,Cosine_Similarity,film-movie,0.8698,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w2_V2000,Cosine_Similarity,good-great,0.845,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w2_V2000,Cosine_Similarity,bad-terrible,0.7595,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w2_V2000,Cosine_Similarity,actor-actress,0.5686,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w2_V2000,Cosine_Similarity,funny-comedy,0.5334,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w2_V2000,Cosine_Similarity,director-film,0.6485,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w2_V2000,Cosine_Similarity,good-bad,0.852,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w2_V2000,Cosine_Similarity,film-car,0.2762,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w5_V2000,Sparsity_pct,matrix,85.4873,"non_zero=580507/4000000, build_time=0.2656s"
+Exp1_Cooccurrence,Cooc_w5_V2000,Build_Time_s,matrix,0.2656,size_kb=15625.0
+Exp1_Cooccurrence,Cooc_w5_V2000,Cosine_Similarity,film-movie,0.806,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w5_V2000,Cosine_Similarity,good-great,0.8985,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w5_V2000,Cosine_Similarity,bad-terrible,0.8373,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w5_V2000,Cosine_Similarity,actor-actress,0.7098,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w5_V2000,Cosine_Similarity,funny-comedy,0.7565,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w5_V2000,Cosine_Similarity,director-film,0.8615,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w5_V2000,Cosine_Similarity,good-bad,0.9151,pure_numpy_cooccurrence
+Exp1_Cooccurrence,Cooc_w5_V2000,Cosine_Similarity,film-car,0.4866,pure_numpy_cooccurrence
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Train_Time_s,model,0.9899,"vocab=6884, size_kb=2689.1"
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Train_Time_s,model,3.2256,"vocab=6884, size_kb=2689.1"
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,film-movie,0.9151,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,film-movie,0.8059,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,good-great,0.7557,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,good-great,0.5132,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,bad-terrible,0.7185,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,bad-terrible,0.6842,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,actor-actress,0.9077,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,actor-actress,0.7725,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,funny-comedy,0.4743,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,funny-comedy,0.459,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,director-film,0.3642,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,director-film,0.3845,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,horror-scary,0.3998,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,horror-scary,0.4484,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,good-bad,0.7508,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,good-bad,0.5912,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,film-car,-0.0408,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,film-car,0.2267,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_CBOW_d100_w5,Cosine_Similarity,movie-water,0.0603,imdb_2000_docs
+Exp2_CBOW_vs_SG,W2V_SkipGram_d100_w5,Cosine_Similarity,movie-water,0.3048,imdb_2000_docs
+Exp3_Window_Sweep,W2V_SG_d100_w2,Train_Time_s,model,1.8551,vocab=6884
+Exp3_Window_Sweep,W2V_SG_d100_w5,Train_Time_s,model,3.3415,vocab=6884
+Exp3_Window_Sweep,W2V_SG_d100_w10,Train_Time_s,model,5.8547,vocab=6884
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,film-movie,0.8678,Synonym
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,film-movie,0.8366,Synonym
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,film-movie,0.7238,Synonym
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,good-great,0.6007,Synonym
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,good-great,0.5422,Synonym
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,good-great,0.4877,Synonym
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,bad-terrible,0.6871,Synonym
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,bad-terrible,0.6753,Synonym
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,bad-terrible,0.6293,Synonym
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,actor-actress,0.8388,Role_Pair
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,actor-actress,0.7619,Role_Pair
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,actor-actress,0.6199,Role_Pair
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,director-film,0.3263,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,director-film,0.3155,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,director-film,0.3837,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,funny-comedy,0.4595,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,funny-comedy,0.5065,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,funny-comedy,0.4689,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,horror-scary,0.4628,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,horror-scary,0.4419,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,horror-scary,0.4096,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,music-song,0.5427,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,music-song,0.5471,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,music-song,0.5287,Topical
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,good-bad,0.6237,Antonym
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,good-bad,0.5641,Antonym
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,good-bad,0.5956,Antonym
+Exp3_Window_Sweep,W2V_SG_d100_w2,Cosine_Similarity,film-car,0.278,Unrelated
+Exp3_Window_Sweep,W2V_SG_d100_w5,Cosine_Similarity,film-car,0.2137,Unrelated
+Exp3_Window_Sweep,W2V_SG_d100_w10,Cosine_Similarity,film-car,0.1897,Unrelated
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d50_w5,Train_Time_s,model,2.3832,vocab=5976
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d50_w5,Model_Size_KB,model,1167.19,wv_vectors_nbytes
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d50_w5,Cosine_Similarity,film-movie,0.9153,train_only_w2v
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d50_w5,Cosine_Similarity,actor-actress,0.8333,train_only_w2v
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d50_w5,Test_Accuracy,imdb_sentiment_400test,0.765,train_acc=0.7856
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d50_w5,Test_Macro_F1,imdb_sentiment_400test,0.7649,logreg_avg_doc_emb
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d100_w5,Train_Time_s,model,2.5606,vocab=5976
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d100_w5,Model_Size_KB,model,2334.38,wv_vectors_nbytes
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d100_w5,Cosine_Similarity,film-movie,0.7972,train_only_w2v
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d100_w5,Cosine_Similarity,actor-actress,0.7762,train_only_w2v
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d100_w5,Test_Accuracy,imdb_sentiment_400test,0.7775,train_acc=0.7881
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d100_w5,Test_Macro_F1,imdb_sentiment_400test,0.7775,logreg_avg_doc_emb
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d300_w5,Train_Time_s,model,3.8273,vocab=5976
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d300_w5,Model_Size_KB,model,7003.12,wv_vectors_nbytes
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d300_w5,Cosine_Similarity,film-movie,0.7435,train_only_w2v
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d300_w5,Cosine_Similarity,actor-actress,0.7534,train_only_w2v
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d300_w5,Test_Accuracy,imdb_sentiment_400test,0.7625,train_acc=0.7831
+Exp4_Dimension_Sweep,W2V_SG_trainonly_d300_w5,Test_Macro_F1,imdb_sentiment_400test,0.7624,logreg_avg_doc_emb
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,film-movie,0.8059,"group=Synonym, cbow=0.9151"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,good-great,0.5132,"group=Synonym, cbow=0.7557"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,bad-terrible,0.6842,"group=Synonym, cbow=0.7185"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,actor-actress,0.7725,"group=Synonym/Role, cbow=0.9077"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,boring-awful,0.5524,"group=Synonym, cbow=0.8289"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,funny-comedy,0.459,"group=Topical, cbow=0.4743"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,director-film,0.3845,"group=Topical, cbow=0.3642"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,horror-scary,0.4484,"group=Topical, cbow=0.3998"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,good-bad,0.5912,"group=Antonym, cbow=0.7508"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,great-terrible,0.452,"group=Antonym, cbow=0.7197"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,film-car,0.2267,"group=Unrelated, cbow=-0.0408"
+Eval_Word_Similarity,W2V_SkipGram_d100_w5,Cosine_Similarity,movie-table,0.2943,"group=Unrelated, cbow=0.0119"
+Eval_Word_Analogy,W2V_SkipGram_d100_w5,Analogy_Hit@1,actor - man + woman,1.0,"expected=actress, top1=actress(0.6926), hit@5=1"
+Eval_Word_Analogy,W2V_SkipGram_d100_w5,Analogy_Hit@1,good - bad + worse,1.0,"expected=better, top1=better(0.6243), hit@5=1"
+Eval_Word_Analogy,W2V_SkipGram_d100_w5,Analogy_Hit@1,bad - good + better,1.0,"expected=worse, top1=worse(0.6770), hit@5=1"
+Eval_Word_Analogy,W2V_SkipGram_d100_w5,Analogy_Hit@1,he - his + her,1.0,"expected=she, top1=she(0.7639), hit@5=1"
+Eval_Word_Analogy,W2V_SkipGram_d100_w5,Analogy_Hit@1,man - boy + girl,1.0,"expected=woman, top1=woman(0.5018), hit@5=1"
+Eval_Word_Analogy,W2V_SkipGram_d100_w5,Analogy_Hit@1,king - man + woman,0.0,"expected=queen, top1=stephen(0.5703), hit@5=0"
+App_Semantic_Search,W2V_SG_AvgDocEmb_300docs,Top3_Mean_Cosine,scary horror monster killer,0.8039,"kw_top3_cos=0.7650, exact_all=0, exact_any=37, sem_top10_zero_kw=4"
+App_Semantic_Search,W2V_SG_AvgDocEmb_300docs,Top3_Mean_Cosine,funny romantic comedy humor,0.793,"kw_top3_cos=0.7038, exact_all=0, exact_any=86, sem_top10_zero_kw=1"
+App_Semantic_Search,W2V_SG_AvgDocEmb_300docs,Top3_Mean_Cosine,terrible acting boring plot waste,0.8371,"kw_top3_cos=0.7793, exact_all=0, exact_any=124, sem_top10_zero_kw=0"
+App_Semantic_Search,W2V_SG_AvgDocEmb_300docs,Top3_Mean_Cosine,beautiful music song soundtrack,0.7529,"kw_top3_cos=0.6991, exact_all=1, exact_any=54, sem_top10_zero_kw=2"

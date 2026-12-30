@@ -1,4 +1,4 @@
-Model,Parameters,Training time,Accuracy,Precision,Recall,F1
-RNN,"648,385",2.16s,0.5442,0.5472,0.5117,0.5289
-LSTM,"673,345",2.15s,0.5184,0.6277,0.0902,0.1578
-GRU,"665,025",2.19s,0.7621,0.7349,0.82,0.7751
+Experiment,Model,Representation,Max_Length,Pct_Tokens_Retained,Params,Best_Epoch,Train_Time_s,Peak_GPU_Mem_MB,Val_Loss,Test_Accuracy,Test_Precision_Macro,Test_Recall_Macro,Test_Macro_F1
+Exp4_Arch,Simple RNN,Embedding(128) + Packed Simple RNN,200,68.73,2593153,7,59.07,155.75,0.5461,0.7326,0.736,0.7326,0.7317
+Exp4_Arch,LSTM,Embedding(128) + Packed LSTM,200,68.73,2692225,8,40.33,190.49,0.4057,0.8444,0.8464,0.8444,0.8441
+Exp4_Arch,GRU,Embedding(128) + Packed GRU,200,68.73,2659201,8,40.54,190.32,0.3683,0.8609,0.861,0.8609,0.8609
